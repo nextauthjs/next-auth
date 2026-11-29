@@ -22,7 +22,11 @@ export async function getBody(
 
   const contentType = req.headers.get("content-type")
   if (contentType?.includes("application/json")) {
-    return await req.json()
+    // Like `core`, treat an empty or malformed body as absent instead of
+    // letting the `SyntaxError` turn the request into a 500.
+    try {
+      return await req.json()
+    } catch {}
   } else if (contentType?.includes("application/x-www-form-urlencoded")) {
     const params = new URLSearchParams(await req.text())
     return Object.fromEntries(params)
