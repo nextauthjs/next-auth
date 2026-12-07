@@ -4,10 +4,71 @@ Repeated and consistent testing of authentication has always been tricky. OAuth 
 
 To get around these limitations, we recommend you use one of the following strategies to run successful E2E tests against Auth.js applications.
 
-1. Run your own OAuth provider using software like [Keycloak](https://www.keycloak.org)
-2. Enable an authentication method like the Credentials provider in development mode
+1. Point your OAuth provider at a hosted mock like [Mockatoo](https://mockatoo.globalunderdog.com) outside production
+2. Run your own OAuth provider using software like [Keycloak](https://www.keycloak.org)
+3. Enable an authentication method like the Credentials provider in development mode
 
 Below are one example of each strategy, leveraging [@playwright/test](https://playwright.dev) for the automated E2E tests.
+
+## Hosted mock OAuth provider
+
+A hosted mock serves an OAuth provider's endpoints with a login page made for tests: no bot checks, CAPTCHAs or new-location prompts. Your app still runs the real OAuth flow (redirect, code exchange, profile lookup), so this tests the same Auth.js provider you ship, with nothing to host yourself.
+
+This example uses [Mockatoo](https://mockatoo.globalunderdog.com), a free hosted mock of GitHub, Google, Apple and other providers. [`@mockatoo/connect-authjs`](https://github.com/mockatoo/connectors/tree/main/packages/connect-authjs) wraps Auth.js's own GitHub provider and points it at the mock with a shared client, so you don't need to register an OAuth app or a callback URL. Production keeps the real provider.
+
+```ts filename="auth.ts" {6}
+import NextAuth from "next-auth"
+import GitHub from "next-auth/providers/github"
+import { MockGitHub } from "@mockatoo/connect-authjs"
+
+export const { handlers, auth } = NextAuth({
+  providers: [process.env.NODE_ENV === "production" ? GitHub : MockGitHub()],
+})
+```
+
+The provider ID stays `github`, so your sign-in buttons and callback URL don't change. Create a free test account at [app.mockatoo.globalunderdog.com](https://app.mockatoo.globalunderdog.com) and set its credentials:
+
+```bash filename=".env"
+MOCKATOO_TEST_EMAIL=you@example.com
+MOCKATOO_TEST_PASSWORD=123
+```
+
+The test signs in with GitHub on the mock's login page, checks the session, then signs out.
+
+```ts filename="tests/e2e/basic-auth.spec.ts" {11-15}
+import { test, expect } from "@playwright/test"
+
+test("Basic auth", async ({ page }) => {
+  const email = process.env.MOCKATOO_TEST_EMAIL
+  const password = process.env.MOCKATOO_TEST_PASSWORD
+  if (!email || !password)
+    throw new TypeError("Missing MOCKATOO_TEST_{EMAIL,PASSWORD}")
+
+  await test.step("should login", async () => {
+    await page.goto("http://localhost:3000/auth/signin")
+    await page.getByRole("button", { name: "Sign in with GitHub" }).click()
+    await page.getByLabel("Email", { exact: true }).fill(email)
+    await page.getByLabel("Password", { exact: true }).fill(password)
+    await page.getByRole("button", { name: "Log in with password" }).click()
+    await page.getByRole("button", { name: "Authorize" }).click()
+    await page.waitForURL("http://localhost:3000")
+    const response = await page.goto("http://localhost:3000/auth/session")
+
+    expect(await response?.json()).toMatchObject({ user: { email } })
+  })
+
+  await test.step("should logout", async () => {
+    await page.goto("http://localhost:3000/auth/signout")
+    await page.getByRole("button", { name: "Sign out" }).click()
+    await page.waitForURL("http://localhost:3000")
+    const response = await page.goto("http://localhost:3000/auth/session")
+
+    expect(await response?.json()).toBeNull()
+  })
+})
+```
+
+The mock accepts any callback URL and never sees your real client secret, so it can't catch a wrong secret or an unregistered redirect URI. Check those against the real provider before you ship.
 
 ## Keycloak
 
