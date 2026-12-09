@@ -82,7 +82,7 @@ export const { onRequest, useSession, useSignIn, useSignOut } = QwikAuth$(
 ```ts filename="./src/auth.ts"
 import { SvelteKitAuth } from "@auth/sveltekit"
 import Postmark from "@auth/sveltekit/providers/postmark"
-import { env } from "$env/dynamic/prviate"
+import { env } from "$env/dynamic/private"
 
 export const { handle, signIn, signOut } = SvelteKitAuth({
   adapter: ...,
