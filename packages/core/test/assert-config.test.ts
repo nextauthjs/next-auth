@@ -11,6 +11,7 @@ import {
 import { Provider } from "../src/providers"
 import { AuthConfig } from "../src"
 import Credentials from "../src/providers/credentials"
+import Keycloak from "../src/providers/keycloak"
 
 describe("Assert user config correctness", () => {
   beforeEach(() => {
@@ -89,6 +90,24 @@ describe("Assert user config correctness", () => {
   )
 
   describe("providers", () => {
+    it("accepts OAuth/OIDC endpoints supplied in provider options", async () => {
+      const { response } = await makeAuthRequest({
+        action: "providers",
+        config: {
+          providers: [
+            Keycloak({
+              authorization: "https://keycloak.example/authorize",
+              token: { url: "https://keycloak.example/token" },
+              userinfo: "https://keycloak.example/userinfo",
+            }),
+          ],
+        },
+      })
+
+      expect(response.status).toBe(200)
+      expect(await response.json()).toHaveProperty("keycloak")
+    })
+
     it.each<[Provider, string]>([
       [
         () => ({ type: "oidc", id: "provider-id", name: "" }),

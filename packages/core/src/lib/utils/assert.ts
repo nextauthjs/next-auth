@@ -1,4 +1,5 @@
 import { defaultCookies } from "./cookie.js"
+import { merge } from "./merge.js"
 import {
   AuthError,
   DuplicateConditionalUI,
@@ -132,7 +133,20 @@ export function assertConfig(
       (provider.type === "oauth" || provider.type === "oidc") &&
       !(provider.issuer ?? provider.options?.issuer)
     ) {
-      const { authorization: a, token: t, userinfo: u } = provider
+      const { authorization, token, userinfo, options } = provider
+      const {
+        authorization: a,
+        token: t,
+        userinfo: u,
+      } = merge<Pick<typeof provider, "authorization" | "token" | "userinfo">>(
+        {},
+        { authorization, token, userinfo },
+        {
+          authorization: options?.authorization,
+          token: options?.token,
+          userinfo: options?.userinfo,
+        }
+      )
 
       let key
       if (typeof a !== "string" && !a?.url) key = "authorization"
