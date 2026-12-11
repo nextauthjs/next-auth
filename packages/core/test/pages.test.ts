@@ -71,5 +71,28 @@ describe("pages", () => {
         `action="http://localhost:3000/auth/signin/github"`
       )
     })
+
+    it.each(["/login#form?mode=compact", "/login?locale=en#form"])(
+      "should insert sign-in query parameters before the fragment in %s",
+      (signIn) => {
+        const callbackUrl = "https://authjs.test/account"
+        const render = renderPage({
+          pages: { signIn },
+          callbackUrl,
+        })
+
+        const { redirect } = render.signin(undefined, "CredentialsSignin")
+        const expected = new URL(signIn, "https://authjs.test")
+        const result = new URL(redirect!, expected.origin)
+
+        expect(redirect).toMatch(/^\/login\?/)
+        expect(result.hash).toBe(expected.hash)
+        expect(result.searchParams.get("locale")).toBe(
+          expected.searchParams.get("locale")
+        )
+        expect(result.searchParams.get("callbackUrl")).toBe(callbackUrl)
+        expect(result.searchParams.get("error")).toBe("CredentialsSignin")
+      }
+    )
   })
 })

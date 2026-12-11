@@ -89,11 +89,23 @@ export default function renderPage(params: RenderPageParams) {
     signin(providerId?: string, error?: any) {
       if (providerId) throw new UnknownAction("Unsupported action")
       if (pages?.signIn) {
-        let signinUrl = `${pages.signIn}${
-          pages.signIn.includes("?") ? "&" : "?"
-        }${new URLSearchParams({ callbackUrl: params.callbackUrl ?? "/" })}`
-        if (error) signinUrl = `${signinUrl}&${new URLSearchParams({ error })}`
-        return { redirect: signinUrl, cookies }
+        const fragmentIndex = pages.signIn.indexOf("#")
+        const [signinUrl, fragment] =
+          fragmentIndex === -1
+            ? [pages.signIn, ""]
+            : [
+                pages.signIn.slice(0, fragmentIndex),
+                pages.signIn.slice(fragmentIndex),
+              ]
+        const search = new URLSearchParams({
+          callbackUrl: params.callbackUrl ?? "/",
+        })
+        if (error) search.set("error", error)
+        const separator = signinUrl.includes("?") ? "&" : "?"
+        return {
+          redirect: `${signinUrl}${separator}${search}${fragment}`,
+          cookies,
+        }
       }
 
       // If we have a webauthn provider with conditional UI and
