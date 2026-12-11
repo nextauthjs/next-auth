@@ -9,7 +9,7 @@
  * @module providers/loops
  */
 
-import type { EmailConfig, EmailUserConfig } from "./email.js"
+import type { EmailConfig } from "./email.js"
 
 export type LoopsUserConfig = Omit<Partial<LoopsConfig>, "options" | "type">
 
@@ -23,7 +23,7 @@ export interface LoopsConfig
 }
 
 type Params = Parameters<EmailConfig["sendVerificationRequest"]>[0] & {
-  provider: LoopsConfig
+  provider: EmailConfig & { transactionalId?: string }
 }
 
 /**
