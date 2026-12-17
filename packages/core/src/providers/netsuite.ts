@@ -191,7 +191,7 @@ export interface NetSuiteProfile {
  *
  * :::tip
  * Make sure the `userinfo` matches the return type of the profile callback to ensure the user session gets read correctly.
- * To override the defaults for your use case, check out [customizing a built-in OAuth provider](https://authjs.dev/guides/providers/custom-provider#override-default-options).
+ * To override the defaults for your use case, check out [customizing a built-in OAuth provider](https://authjs.dev/guides/configuring-oauth-providers#override-default-provider-config).
  * :::
  *
  */
