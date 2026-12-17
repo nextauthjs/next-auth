@@ -61,8 +61,8 @@ interface InternalProviderOptions {
  *
  * For more information, see the guides:
  *
- * @see [OAuth/OIDC guide](https://authjs.dev/guides/providers/custom-provider)
- * @see [Email (Passwordless) guide](https://authjs.dev/guides/providers/email)
+ * @see [OAuth/OIDC guide](https://authjs.dev/guides/configuring-oauth-providers)
+ * @see [Email (Passwordless) guide](https://authjs.dev/guides/configuring-http-email)
  * @see [Credentials guide](https://authjs.dev/getting-started/providers/credentials)
  */
 export type Provider<P extends Profile = any> = (
