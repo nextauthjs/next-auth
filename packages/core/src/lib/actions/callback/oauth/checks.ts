@@ -81,6 +81,8 @@ async function parseCookie(
     }
     return parsed.value
   } catch (error) {
+    // A missing cookie is not a parsing failure, so report it as it is.
+    if (error instanceof InvalidCheck) throw error
     throw new InvalidCheck(`${name} value could not be parsed`, {
       cause: error,
     })

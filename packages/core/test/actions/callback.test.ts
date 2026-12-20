@@ -221,6 +221,51 @@ describe("OAuth check cookies are bound to their provider", () => {
   })
 })
 
+describe("OAuth check cookie errors name the real cause", () => {
+  const cookieOptions = {
+    secure: true,
+    sameSite: "lax" as const,
+    httpOnly: true,
+  }
+  const options = {
+    logger,
+    provider: { id: "github", checks: ["pkce", "state"] },
+    jwt: { secret: "secret" },
+    cookies: {
+      state: { name: "authjs.state", options: cookieOptions },
+      pkceCodeVerifier: {
+        name: "authjs.pkce.code_verifier",
+        options: cookieOptions,
+      },
+    },
+  } as any
+
+  it("reports a missing PKCE verifier cookie as missing", async () => {
+    const error = await pkce.use({}, [], options).catch((e) => e)
+    expect(error).toBeInstanceOf(InvalidCheck)
+    expect(error.message).toContain("pkceCodeVerifier cookie was missing")
+    expect(error.message).not.toContain("could not be parsed")
+  })
+
+  it("reports a missing state cookie as missing", async () => {
+    const error = await state.use({}, [], options).catch((e) => e)
+    expect(error).toBeInstanceOf(InvalidCheck)
+    expect(error.message).toContain("state cookie was missing")
+    expect(error.message).not.toContain("could not be parsed")
+  })
+
+  it("still reports a cookie that cannot be decoded as a parsing failure", async () => {
+    const error = await pkce
+      .use({ "authjs.pkce.code_verifier": "not-a-sealed-cookie" }, [], options)
+      .catch((e) => e)
+    expect(error).toBeInstanceOf(InvalidCheck)
+    expect(error.message).toContain(
+      "pkceCodeVerifier value could not be parsed"
+    )
+    expect(error.message).not.toContain("cookie was missing")
+  })
+})
+
 describe("assert POST callback action", () => {
   describe("Credentials provider", () => {
     it("should return error=CredentialSignin and code=credentials if authorize returns null", async () => {
