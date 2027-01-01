@@ -1,0 +1,130 @@
+import { Callout } from "nextra/components"
+import { Code } from "@/components/Code"
+
+<img align="right" src="/img/providers/anyoauth.svg" height="64" width="64" />
+
+# AnyOAuth Provider
+
+## Resources
+
+- [AnyOAuth documentation](https://anyoauth.com/docs/)
+- [AnyOAuth integrations](https://anyoauth.com/integrations/)
+
+## Setup
+
+### Callback URL
+
+<Code>
+  <Code.Next>
+
+```bash
+https://example.com/api/auth/callback/anyoauth
+```
+
+  </Code.Next>
+  <Code.Qwik>
+
+```bash
+https://example.com/auth/callback/anyoauth
+```
+
+  </Code.Qwik>
+  <Code.Svelte>
+
+```bash
+https://example.com/auth/callback/anyoauth
+```
+
+  </Code.Svelte>
+</Code>
+
+### Environment Variables
+
+```
+AUTH_ANYOAUTH_ID
+AUTH_ANYOAUTH_SECRET
+```
+
+### Configuration
+
+<Code>
+  <Code.Next>
+
+```ts filename="/auth.ts"
+import NextAuth from "next-auth"
+import AnyOAuth from "next-auth/providers/anyoauth"
+
+export const { handlers, auth, signIn, signOut } = NextAuth({
+  providers: [
+    AnyOAuth,
+    AnyOAuth({
+      provider: "github",
+    }),
+  ],
+})
+```
+
+  </Code.Next>
+  <Code.Qwik>
+  
+```ts filename="/src/routes/plugin@auth.ts"
+import { QwikAuth$ } from "@auth/qwik"
+import AnyOAuth from "@auth/qwik/providers/anyoauth"
+
+export const { onRequest, useSession, useSignIn, useSignOut } = QwikAuth$(
+  () => ({
+    providers: [
+      AnyOAuth,
+      AnyOAuth({
+        provider: "github",
+      }),
+    ],
+  })
+)
+```
+
+  </Code.Qwik>
+  <Code.Svelte>
+
+```ts filename="/src/auth.ts"
+import { SvelteKitAuth } from "@auth/sveltekit"
+import AnyOAuth from "@auth/sveltekit/providers/anyoauth"
+
+export const { handle, signIn, signOut } = SvelteKitAuth({
+  providers: [
+    AnyOAuth,
+    AnyOAuth({
+      provider: "github",
+    }),
+  ],
+})
+```
+
+  </Code.Svelte>
+  <Code.Express>
+
+```ts filename="/src/app.ts"
+import { ExpressAuth } from "@auth/express"
+import AnyOAuth from "@auth/express/providers/anyoauth"
+
+app.use(
+  "/auth/*",
+  ExpressAuth({
+    providers: [
+      AnyOAuth,
+      AnyOAuth({
+        provider: "github",
+      }),
+    ],
+  })
+)
+```
+
+  </Code.Express>
+</Code>
+
+### Notes
+
+- AnyOAuth requires PKCE (S256), so the provider enables the `pkce` and `state` checks.
+- The `provider` option selects the upstream sign-in method (`google`, `github` or `email`). It defaults to `google`.
+- Register the callback URL above in your AnyOAuth project's allowed redirect URIs.
